@@ -1,7 +1,7 @@
 build:
-	@go build -o bin/api .
+	@go build -o notely .
 run: build
-	@./bin/api
+	@ ./notely
 test:
 	go test ./... -cover
 format:
