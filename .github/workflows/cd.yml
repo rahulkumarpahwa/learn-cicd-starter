@@ -1,9 +1,12 @@
 name: cd
 
+permissions:
+  contents: read
+  id-token: write
+
 on:
   push:
     branches: [main]
-
 
 jobs:
   deploy:
@@ -21,3 +24,17 @@ jobs:
 
       - name: Build app
         run: ./scripts/buildprod.sh
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1020385820120/locations/global/workloadIdentityPools/github/providers/my-repo
+          service_account: cloud-run-deployer@notely-516509.iam.gserviceaccount.com
+
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push Docker image
+        run: |
+          gcloud builds submit \
+            --tag us-central1-docker.pkg.dev/notely-516509/notely-ar-repo/notely:latest .
